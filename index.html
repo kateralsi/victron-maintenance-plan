@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Victron Energy - Maintenance Plan</title>
+    <style>
+        /* ... (CSS styles as provided in previous messages) ... */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0071CE 0%, #005aa3 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0071CE 0%, #005aa3 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(255,255,255,0.03) 10px,
+                rgba(255,255,255,0.03) 20px
+            );
+            animation: slide 20s linear infinite;
+        }
+
+        @keyframes slide {
+            0% { transform: translateX(-50px); }
+            100% { transform: translateX(50px); }
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .intro {
+            padding: 30px 40px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            line-height: 1.6;
+        }
+
+        .intro p {
+            margin-bottom: 15px;
+            color: #495057;
+            font-size: 1em;
+        }
+
+        .intro p:last-child {
+            margin-bottom: 0;
+            font-weight: 600;
+            color: #0071CE;
+        }
+
+        .controls {
+            padding: 30px 40px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: #495057;
+            font-size: 0.9em;
+        }
+
+        select, input {
+            padding: 12px 16px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: white;
+            min-width: 200px;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+
+        select {
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px;
+            padding-right: 40px;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #0071CE;
+            box-shadow: 0 0 0 3px rgba(0, 113, 206, 0.1);
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .year-section {
+            margin-bottom: 40px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .year-header {
+            background: linear-gradient(135deg, #0071CE 0%, #005aa3 100%);
+            color: white;
+            padding: 20px 30px;
+            font-size: 1.5em;
+            font-weight: 600;
+        }
+
+        .product-category {
+            background: white;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .category-header {
+            background: #f8f9fa;
+            padding: 15px 30px;
+            font-weight: 600;
+            color: #495057;
+            border-bottom: 1px solid #e9ecef;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            position: relative;
+            user-select: none;
+        }
+
+        .category-header:hover {
+            background: #e9ecef;
+        }
+
+        .category-header::after {
+            content: '▼';
+            position: absolute;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            transition: transform 0.3s ease;
+        }
+
+        .category-header.collapsed::after {
+            transform: translateY(-50%) rotate(-90deg);
+        }
+
+        .tasks-list {
+            padding: 20px 30px;
+            background: white;
+            display: block;
+        }
+
+        .tasks-list.hidden {
+            display: none;
+        }
+
+        .task-item {
+            padding: 15px 20px 15px 60px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #0071CE;
+            transition: all 0.3s ease;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .task-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .task-item.critical {
+            border-left-color: #dc3545;
+            background: #fff5f5;
+        }
+
+        .task-item.critical:hover {
+            background: #ffebee;
+        }
+
+        .task-item.completed {
+            background: #e8f5e8;
+            border-left-color: #28a745;
+        }
+
+        .task-item.completed:hover {
+            background: #d4edda;
+        }
+
+        .task-checkbox {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 24px;
+            border: 2px solid #0071CE;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .task-item.critical .task-checkbox {
+            border-color: #dc3545;
+        }
+
+        .task-item.completed .task-checkbox {
+            background: #28a745;
+            border-color: #28a745;
+        }
+
+        .task-item.completed .task-checkbox::after {
+            content: '✓';
+        }
+
+        .task-content {
+            flex: 1;
+            line-height: 1.5;
+            padding-left: 0;
+        }
+
+        .task-item.completed .task-content {
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+
+        .search-highlight {
+            background: #fff3cd;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px;
+            color: #6c757d;
+            font-size: 1.2em;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 15px;
+            }
+
+            .filter-group {
+                width: 100%;
+            }
+
+            select, input {
+                min-width: 100%;
+                font-size: 16px; /* Prevents zoom on iOS */
+                padding: 15px 16px;
+            }
+
+            select {
+                padding-right: 40px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .header {
+                padding: 30px 20px;
+            }
+
+            .intro {
+                padding: 20px;
+            }
+
+            .intro p {
+                font-size: 0.95em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .year-header {
+                padding: 15px 20px;
+                font-size: 1.3em;
+            }
+
+            .category-header {
+                padding: 12px 20px;
+            }
+
+            .tasks-list {
+                padding: 15px 20px;
+            }
+
+            .task-item {
+                padding: 12px 15px 12px 50px;
+            }
+
+            .task-checkbox {
+                left: 15px;
+                width: 20px;
+                height: 20px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Victron Energy</h1>
+            <p>Maintenance Plan & Service Schedule</p>
+        </div>
+
+        <div class="intro">
+            <p>This maintenance checklist helps ensure your Victron Energy equipment operates at peak performance throughout its lifecycle. Use the filters below to view specific maintenance tasks for your product categories and operational years.</p>
+            <p>If you have any questions about these maintenance procedures or need technical assistance, please don't hesitate to contact your respective Sales Manager for help.</p>
+        </div>
+
+        <div class="controls">
+            <div class="filter-group">
+                <label for="productFilter">Product Category</label>
+                <select id="productFilter">
+                    <option value="">All Categories</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="yearFilter">Year of Operation</label>
+                <select id="yearFilter">
+                    <option value="">All Years</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="searchFilter">Search Tasks</label>
+                <input type="text" id="searchFilter" placeholder="Search maintenance tasks...">
+            </div>
+        </div>
+
+        <div class="content">
+            <div id="maintenanceContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Store the completion state of tasks
+        let taskCompletionState = {};
+
+        // Initialize the application
+        function init() {
+            // This would normally read from your Excel file
+            // For now, we'll create sample data across all years
+            const allData = [];
+            const categories = ["Chargers & Converters", "Battery Monitors & Batteries", "Solar Chargers & Panels"];
+            
+            categories.forEach(category => {
+                for (let year = 1; year <= 5; year++) {
+                    const baseTasks = getTasksForCategory(category, year);
+                    allData.push({
+                        category: category,
+                        year: year,
+                        tasks: baseTasks
+                    });
+                }
+            });
+
+            populateFilters(allData);
+            setupEventListeners(allData);
+            
+            // Render all data initially (no default filters)
+            renderContent(allData);
+        }
+
+        function getTasksForCategory(category, year) {
+            const taskTemplates = {
+                "Chargers & Converters": [
+                    "Optical inspection (Marking, mechanical condition, display units, corrosion)",
+                    "Functional cleaning",
+                    "Check and, if necessary, correction of the system parameters",
+                    "Check of the operating modes",
+                    "Thermography",
+                    "Test of the alarm signals",
+                    "Retrofit of the power modules (incl. replacing the fans)"
+                ],
+                "Battery Monitors & Batteries": [
+                    "Visual inspection of battery terminals and connections",
+                    "Check battery voltage and capacity",
+                    "Clean battery terminals and housing",
+                    "Test battery monitor functionality",
+                    "Verify alarm settings and thresholds",
+                    "Electrolyte level check (if applicable)",
+                    "Battery performance test"
+                ],
+                "Solar Chargers & Panels": (() => {
+                    const baseTasks = [
+                        "Visual inspection of solar panels for damage",
+                        "Check electrical connections and wiring",
+                        "Clean solar panel surfaces",
+                        "Test charge controller functionality",
+                        "Verify maximum power point tracking",
+                        "Check mounting system integrity",
+                        "Performance monitoring and logging"
+                    ];
+                    
+                    // Add specific MC4 connector inspection for years 3, 4, and 5
+                    if (year >= 3) {
+                        baseTasks.splice(2, 0, "Inspect MC4 connector gaskets for weatherproofing integrity (replace if damaged or degraded)");
+                    }
+                    
+                    return baseTasks;
+                })()
+            };
+            return taskTemplates[category] || [];
+        }
+
+        function generateTaskId(year, category, taskIndex) {
+            return `task_${year}_${category.replace(/\s+/g, '_')}_${taskIndex}`;
+        }
+
+        function populateFilters(data) {
+            const categories = [...new Set(data.map(item => item.category))];
+            const years = [...new Set(data.map(item => item.year))].sort();
+
+            const productFilter = document.getElementById('productFilter');
+            const yearFilter = document.getElementById('yearFilter');
+
+            categories.forEach(category => {
+                const option = document.createElement('option');
+                option.value = category;
+                option.textContent = category;
+                productFilter.appendChild(option);
+            });
+
+            years.forEach(year => {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = `Year ${year}`;
+                yearFilter.appendChild(option);
+            });
+        }
+
+        function renderContent(data) {
+            const content = document.getElementById('maintenanceContent');
+            content.innerHTML = '';
+
+            if (data.length === 0) {
+                content.innerHTML = '<div class="no-results">No maintenance tasks found matching your criteria.</div>';
+                return;
+            }
+
+            const yearGroups = {};
+            data.forEach(item => {
+                if (!yearGroups[item.year]) {
+                    yearGroups[item.year] = {};
+                }
+                yearGroups[item.year][item.category] = item.tasks;
+            });
+
+            Object.keys(yearGroups).sort().forEach(year => {
+                const yearSection = document.createElement('div');
+                yearSection.className = 'year-section';
+                
+                const yearHeader = document.createElement('div');
+                yearHeader.className = 'year-header';
+                yearHeader.textContent = `Year ${year} Maintenance Checklist`;
+                yearSection.appendChild(yearHeader);
+
+                Object.keys(yearGroups[year]).forEach(category => {
+                    const categoryDiv = document.createElement('div');
+                    categoryDiv.className = 'product-category';
+
+                    const categoryHeader = document.createElement('div');
+                    categoryHeader.className = 'category-header';
+                    categoryHeader.textContent = category;
+                    categoryHeader.addEventListener('click', () => toggleCategory(categoryHeader));
+                    categoryDiv.appendChild(categoryHeader);
+
+                    const tasksList = document.createElement('div');
+                    tasksList.className = 'tasks-list';
+                    
+                    yearGroups[year][category].forEach((task, index) => {
+                        const taskId = generateTaskId(year, category, index);
+                        const isCompleted = taskCompletionState[taskId] || false;
+                        
+                        const taskItem = document.createElement('div');
+                        taskItem.className = 'task-item';
+                        
+                        // Mark MC4 connector inspection as critical
+                        if (task.includes('MC4 connector gaskets')) {
+                            taskItem.classList.add('critical');
+                        }
+
+                        // Mark as completed if checked
+                        if (isCompleted) {
+                            taskItem.classList.add('completed');
+                        }
+
+                        // Create checkbox
+                        const checkbox = document.createElement('div');
+                        checkbox.className = 'task-checkbox';
+                        
+                        // Create task content
+                        const taskContent = document.createElement('div');
+                        taskContent.className = 'task-content';
+                        taskContent.textContent = task;
+
+                        // Add click handler to the entire task item
+                        taskItem.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            toggleTask(taskId, taskItem);
+                        });
+
+                        taskItem.appendChild(checkbox);
+                        taskItem.appendChild(taskContent);
+                        tasksList.appendChild(taskItem);
+                    });
+
+                    categoryDiv.appendChild(tasksList);
+                    yearSection.appendChild(categoryDiv);
+                });
+
+                content.appendChild(yearSection);
+            });
+        }
+
+        function toggleTask(taskId, taskItem) {
+            const isCurrentlyCompleted = taskCompletionState[taskId] || false;
+            taskCompletionState[taskId] = !isCurrentlyCompleted;
+
+            if (taskCompletionState[taskId]) {
+                taskItem.classList.add('completed');
+            } else {
+                taskItem.classList.remove('completed');
+            }
+        }
+
+        function toggleCategory(header) {
+            const tasksList = header.nextElementSibling;
+            const isCollapsed = header.classList.contains('collapsed');
+            
+            if (isCollapsed) {
+                header.classList.remove('collapsed');
+                tasksList.classList.remove('hidden');
+            } else {
+                header.classList.add('collapsed');
+                tasksList.classList.add('hidden');
+            }
+        }
+
+        function filterAndRender(allData) {
+            const productFilter = document.getElementById('productFilter');
+            const yearFilter = document.getElementById('yearFilter');
+            const searchFilter = document.getElementById('searchFilter');
+            
+            const selectedProduct = productFilter.value.trim();
+            const selectedYear = yearFilter.value.trim();
+            const searchTerm = searchFilter.value.toLowerCase().trim();
+
+            let filteredData = [...allData]; // Create a copy
+
+            if (selectedProduct && selectedProduct !== '') {
+                filteredData = filteredData.filter(item => item.category === selectedProduct);
+            }
+
+            if (selectedYear && selectedYear !== '') {
+                filteredData = filteredData.filter(item => item.year.toString() === selectedYear);
+            }
+
+            if (searchTerm && searchTerm !== '') {
+                filteredData = filteredData.map(item => ({
+                    ...item,
+                    tasks: item.tasks.filter(task => 
+                        task.toLowerCase().includes(searchTerm)
+                    )
+                })).filter(item => item.tasks.length > 0);
+            }
+
+            renderContent(filteredData);
+        }
+
+        function setupEventListeners(allData) {
+            const productFilter = document.getElementById('productFilter');
+            const yearFilter = document.getElementById('yearFilter');
+            const searchFilter = document.getElementById('searchFilter');
+
+            function handleFilterChange() {
+                // Add a small delay to ensure the value has updated
+                setTimeout(() => filterAndRender(allData), 10);
+            }
+
+            productFilter.addEventListener('change', handleFilterChange);
+            productFilter.addEventListener('input', handleFilterChange);
+            yearFilter.addEventListener('change', handleFilterChange);
+            yearFilter.addEventListener('input', handleFilterChange);
+            searchFilter.addEventListener('input', handleFilterChange);
+            searchFilter.addEventListener('keyup', handleFilterChange);
+        }
+
+        // Initialize the app
+        init();
+    </script>
+</body>
+</html>
