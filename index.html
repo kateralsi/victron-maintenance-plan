@@ -411,16 +411,17 @@
             // For now, we'll create sample data across all years
             const allData = [];
             const categories = ["Chargers & Inverters", "Battery Monitors & Batteries", "Solar Chargers & Panels"];
+            const years = [1, 2, 3, 4, 5, 10, 15, 20];
             
             categories.forEach(category => {
-                for (let year = 1; year <= 20; year++) {
+                years.forEach(year => {
                     const baseTasks = getTasksForCategory(category, year);
                     allData.push({
                         category: category,
                         year: year,
                         tasks: baseTasks
                     });
-                }
+                });
             });
 
             populateFilters(allData);
@@ -442,8 +443,8 @@
                         "Test of the alarm signals"
                     ];
                     
-                    // Add retrofit task only in warranty cycle years (5, 10, 15, 20)
-                    if (year % 5 === 0) {
+                    // Add retrofit task only in major warranty cycle years (5, 10, 15, 20)
+                    if ([5, 10, 15, 20].includes(year)) {
                         baseTasks.push("Retrofit of the power modules (incl. replacing the fans)");
                     }
                     
@@ -486,7 +487,7 @@
 
         function populateFilters(data) {
             const categories = [...new Set(data.map(item => item.category))];
-            const years = [...new Set(data.map(item => item.year))].sort();
+            const years = [...new Set(data.map(item => item.year))].sort((a, b) => a - b);
 
             const productFilter = document.getElementById('productFilter');
             const yearFilter = document.getElementById('yearFilter');
