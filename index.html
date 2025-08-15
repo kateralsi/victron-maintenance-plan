@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Victron Energy - Maintenance Plan</title>
     <style>
-        /* ... (CSS styles as provided in previous messages) ... */
         * {
             margin: 0;
             padding: 0;
@@ -305,54 +304,54 @@
                 align-items: stretch;
                 gap: 15px;
             }
-
+            
             .filter-group {
                 width: 100%;
             }
-
+            
             select, input {
                 min-width: 100%;
                 font-size: 16px; /* Prevents zoom on iOS */
                 padding: 15px 16px;
             }
-
+            
             select {
                 padding-right: 40px;
             }
-
+            
             .header h1 {
                 font-size: 2em;
             }
-
+            
             .header {
                 padding: 30px 20px;
             }
-
+            
             .intro {
                 padding: 20px;
             }
-
+            
             .intro p {
                 font-size: 0.95em;
             }
-
+            
             .content {
                 padding: 20px;
             }
-
+            
             .year-header {
                 padding: 15px 20px;
                 font-size: 1.3em;
             }
-
+            
             .category-header {
                 padding: 12px 20px;
             }
-
+            
             .tasks-list {
                 padding: 15px 20px;
             }
-
+            
             .task-item {
                 padding: 12px 15px 12px 50px;
             }
@@ -411,10 +410,10 @@
             // This would normally read from your Excel file
             // For now, we'll create sample data across all years
             const allData = [];
-            const categories = ["Chargers & Converters", "Battery Monitors & Batteries", "Solar Chargers & Panels"];
+            const categories = ["Chargers & Inverters", "Battery Monitors & Batteries", "Solar Chargers & Panels"];
             
             categories.forEach(category => {
-                for (let year = 1; year <= 5; year++) {
+                for (let year = 1; year <= 20; year++) {
                     const baseTasks = getTasksForCategory(category, year);
                     allData.push({
                         category: category,
@@ -433,15 +432,23 @@
 
         function getTasksForCategory(category, year) {
             const taskTemplates = {
-                "Chargers & Converters": [
-                    "Optical inspection (Marking, mechanical condition, display units, corrosion)",
-                    "Functional cleaning",
-                    "Check and, if necessary, correction of the system parameters",
-                    "Check of the operating modes",
-                    "Thermography",
-                    "Test of the alarm signals",
-                    "Retrofit of the power modules (incl. replacing the fans)"
-                ],
+                "Chargers & Inverters": (() => {
+                    const baseTasks = [
+                        "Optical inspection (Marking, mechanical condition, display units, corrosion)",
+                        "Functional cleaning",
+                        "Check and, if necessary, correction of the system parameters",
+                        "Check of the operating modes",
+                        "Thermography",
+                        "Test of the alarm signals"
+                    ];
+                    
+                    // Add retrofit task only in warranty cycle years (5, 10, 15, 20)
+                    if (year % 5 === 0) {
+                        baseTasks.push("Retrofit of the power modules (incl. replacing the fans)");
+                    }
+                    
+                    return baseTasks;
+                })(),
                 "Battery Monitors & Batteries": [
                     "Visual inspection of battery terminals and connections",
                     "Check battery voltage and capacity",
